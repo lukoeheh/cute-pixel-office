@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cute Pixel Office — Phase 3 Multi-Agent Command Center</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --panel: #0d172a;
+      --panel-2: #12203a;
+      --border: #1e3358;
+      --text: #e6eefc;
+      --muted: #8fa4c7;
+      --cyan: #22d3ee;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #0f1c34 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(13, 23, 42, 0.92);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #22d3ee, #6366f1);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #05101d;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+    }
+
+    .brand .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+
+    .pill.live { color: var(--green); border-color: rgba(34, 197, 94, 0.45); }
+    .pill.demo { color: var(--amber); border-color: rgba(245, 158, 11, 0.45); }
+
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--cyan);
+      background: #17294a;
+    }
+
+    button:active { transform: scale(0.99); }
+
+    button.primary {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      border: none;
+      color: #04101f;
+      font-weight: 700;
+    }
+
+    button.success {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #86efac;
+    }
+
+    button.warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+
+    button.danger {
+      background: rgba(251, 113, 133, 0.16);
+      border-color: rgba(251, 113, 133, 0.5);
+      color: #fda4af;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.42fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 1080px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+      color: #7dd3fc;
+    }
+
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .demo-preview-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #091222;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .demo-preview-bar.hidden {
+      display: none !important;
+    }
+
+    .demo-preview-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f59e0b;
+    }
+
+    .demo-preview-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .demo-btn {
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      background: #13213b;
+      color: #e2e8f0;
+      border: 1px solid #28406b;
+    }
+
+    .demo-btn.active {
+      background: #78350f;
+      border-color: #f59e0b;
+      color: #fef3c7;
+    }
+
+    .office-stage {
+      background: #070e1c;
+      border: 2px solid #1e3358;
+      border-radius: 6px;
+      padding: 6px;
+      overflow: hidden;
+    }
+
+    .office-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .bot-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .bot-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .bot-card.working {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.25);
+    }
+
+    .bot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .bot-name { font-weight: 700; font-size: 13px; color: var(--cyan); }
+    .countdown-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+
+    .countdown-badge.idle {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--muted);
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #091222;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    textarea { min-height: 78px; resize: vertical; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .task-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .task-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .task-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .st-PENDING { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .st-RUNNING { background: rgba(34, 211, 238, 0.18); color: #67e8f9; }
+    .st-DONE { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .st-FAILED { background: rgba(251, 113, 133, 0.18); color: #fda4af; }
+    .st-CANCELLED { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+
+    .task-prompt {
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .task-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .skill-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .skill-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: min(880px, 100%);
+      max-height: 88vh;
+      overflow: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .output-box {
+      background: #070d19;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      white-space: pre-wrap;
+      font-size: 13px;
+      line-height: 1.5;
+      max-height: 360px;
+      overflow: auto;
+    }
+
+    .svg-preview {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 12px;
+      overflow: auto;
+      max-height: 420px;
+    }
+
+    .svg-preview svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #132544;
+      color: var(--text);
+      border: 1px solid var(--cyan);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      z-index: 80;
+      display: none;
+    }
+
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">PX</div>
+      <div>
+        <h1>Cute Pixel Office — Phase 3 Command Center</h1>
+        <div class="sub">Active Bots Work at Desks • Finish -> Ship -> Idle • Live ETA Countdown</div>
+      </div>
+    </div>
+    <div class="controls-top">
+      <span id="modePill" class="pill demo">DEMO / PREVIEW</span>
+      <button id="syncBtn" onclick="syncDashboard()">Sync Now</button>
+      <button id="runQueueBtn" class="primary" onclick="runQueueStep()">Run Queue Now</button>
+      <button onclick="openSettingsModal()">Feed & Passcode</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="grid-2">
+      <!-- Live Pixel Office HQ -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Live Pixel Office HQ (Active Bots Work at Desks • ETA & Countdown)</h2>
+          <span class="muted" id="activeEtaBanner">Last check: --:--:--</span>
+        </div>
+
+        <!-- Demo Room Preview Buttons (Shown ONLY in Preview/Demo Mode, Hidden When Live) -->
+        <div id="demoPreviewBar" class="demo-preview-bar">
+          <span class="demo-preview-label">Demo Room Preview:</span>
+          <div class="demo-preview-btns">
+            <button type="button" class="demo-btn active" id="btn-preset-default" onclick="applyDemoPreset('default')">Default Mix</button>
+            <button type="button" class="demo-btn" id="btn-preset-idle" onclick="applyDemoPreset('idle')">All Idle</button>
+            <button type="button" class="demo-btn" id="btn-preset-working" onclick="applyDemoPreset('working')">All Working</button>
+            <button type="button" class="demo-btn" id="btn-preset-done" onclick="applyDemoPreset('done')">All Done (Ship)</button>
+            <button type="button" class="demo-btn" id="btn-preset-error" onclick="applyDemoPreset('error')">All Error (Retry)</button>
+            <button type="button" class="demo-btn" id="btn-preset-walk" onclick="runWalkPipelineDemo()">▶ Walk Pipeline Demo</button>
+          </div>
+        </div>
+
+        <div class="office-stage">
+          <svg id="pixelOfficeSvg" class="office-canvas" viewBox="0 0 920 460" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="woodPlanks" width="92" height="22" patternUnits="userSpaceOnUse">
+                <rect width="92" height="22" fill="#c5975d" />
+                <line x1="0" y1="22" x2="92" y2="22" stroke="#9e723d" stroke-width="1.5" />
+                <line x1="46" y1="0" x2="46" y2="22" stroke="#9e723d" stroke-width="1.5" />
+              </pattern>
+              <pattern id="blindsPattern" width="20" height="78" patternUnits="userSpaceOnUse">
+                <rect x="0" y="0" width="12" height="78" fill="#7aa6e8" />
+                <rect x="12" y="0" width="8" height="78" fill="#4f637d" />
+              </pattern>
+            </defs>
+
+            <!-- Outer Border -->
+            <rect x="0" y="0" width="920" height="460" fill="#0b1528" />
+
+            <!-- Main Upper-Left Wood Floor -->
+            <rect x="12" y="12" width="598" height="314" fill="url(#woodPlanks)" stroke="#334155" stroke-width="3" />
+
+            <!-- Top Ceiling Strip & 3 Blue Windows -->
+            <rect x="12" y="12" width="598" height="34" fill="#cbd5e1" stroke="#334155" stroke-width="2" />
+            <rect x="64" y="18" width="44" height="18" fill="#5b9bf8" stroke="#1e293b" stroke-width="2" />
+            <rect x="248" y="18" width="44" height="18" fill="#5b9bf8" stroke="#1e293b" stroke-width="2" />
+            <rect x="434" y="18" width="44" height="18" fill="#5b9bf8" stroke="#1e293b" stroke-width="2" />
+
+            <!-- PLAY & GAME LOUNGE -->
+            <rect x="172" y="88" width="102" height="106" fill="#1d63f5" stroke="#60a5fa" stroke-width="3" />
+            <rect x="162" y="54" width="126" height="24" fill="#182234" stroke="#64748b" stroke-width="1.5" />
+            <text x="225" y="70" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">PLAY &amp; GAME LOUNGE</text>
+
+            <!-- Left Wall Divider & Brown Cabinet with Yellow Sign -->
+            <rect x="12" y="172" width="144" height="16" fill="#334155" />
+            <rect x="156" y="86" width="14" height="122" fill="#293548" />
+            <rect x="156" y="86" width="22" height="54" fill="#6b3714" />
+            <rect x="162" y="92" width="12" height="14" fill="#facc15" />
+
+            <!-- Left Wall Red Frame, Grey Frame, Brown Shelf & Plant -->
+            <rect x="36" y="214" width="26" height="44" fill="#ef4444" />
+            <rect x="68" y="210" width="44" height="48" fill="#94a3b8" />
+            <rect x="14" y="274" width="144" height="18" fill="#6b3714" />
+            <g transform="translate(130, 248)">
+              <rect x="0" y="16" width="16" height="14" fill="#8b4513" />
+              <circle cx="8" cy="10" r="10" fill="#16a34a" />
+            </g>
+
+            <!-- TALK & COFFEE Sign (Clear, Unobstructed) + Plants Below It -->
+            <g transform="translate(418, 86)">
+              <rect x="0" y="16" width="16" height="14" fill="#8b4513" />
+              <circle cx="8" cy="10" r="10" fill="#16a34a" />
+            </g>
+            <g transform="translate(458, 86)">
+              <rect x="0" y="16" width="16" height="14" fill="#8b4513" />
+              <circle cx="8" cy="10" r="10" fill="#16a34a" />
+            </g>
+            <g transform="translate(498, 86)">
+              <rect x="0" y="16" width="16" height="14" fill="#8b4513" />
+              <circle cx="8" cy="10" r="10" fill="#16a34a" />
+            </g>
+            <g transform="translate(538, 86)">
+              <rect x="0" y="16" width="16" height="14" fill="#8b4513" />
+              <circle cx="8" cy="10" r="10" fill="#16a34a" />
+            </g>
+            <rect x="398" y="54" width="108" height="24" fill="#182234" stroke="#64748b" stroke-width="1.5" />
+            <text x="452" y="70" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">TALK &amp; COFFEE</text>
+
+            <!-- Round Brown Coffee Table -->
+            <circle cx="446" cy="158" r="24" fill="#6b3714" stroke="#451f08" stroke-width="2" />
+
+            <!-- REST ROOM (Top Right Room) -->
+            <rect x="618" y="12" width="290" height="334" fill="#1e293b" stroke="#475569" stroke-width="3" />
+            <rect x="624" y="18" width="278" height="78" fill="url(#blindsPattern)" />
+            <rect x="618" y="98" width="290" height="14" fill="#475569" />
+            <rect x="624" y="114" width="278" height="228" fill="url(#woodPlanks)" />
+            <rect x="716" y="54" width="88" height="24" fill="#182234" stroke="#64748b" stroke-width="1.5" />
+            <text x="760" y="70" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">REST ROOM</text>
+            <!-- Bed -->
+            <rect x="702" y="182" width="114" height="86" fill="#6b3714" stroke="#3f1e07" stroke-width="2" />
+            <rect x="712" y="190" width="40" height="18" rx="2" fill="#f8fafc" />
+            <rect x="766" y="190" width="40" height="18" rx="2" fill="#f8fafc" />
+            <rect x="710" y="214" width="98" height="46" fill="#34d399" />
+            <g transform="translate(752, 282)">
+              <rect x="0" y="16" width="16" height="14" fill="#8b4513" />
+              <circle cx="8" cy="10" r="10" fill="#16a34a" />
+            </g>
+
+            <!-- Divider Bar Above Workstations -->
+            <rect x="12" y="314" width="598" height="16" fill="#334155" />
+
+            <!-- Bottom Floor Area & OFFICE WORKSTATIONS -->
+            <rect x="12" y="330" width="598" height="118" fill="url(#woodPlanks)" stroke="#334155" stroke-width="3" />
+            <rect x="244" y="330" width="144" height="22" fill="#182234" stroke="#64748b" stroke-width="1.5" />
+            <text x="316" y="345" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">OFFICE WORKSTATIONS</text>
+
+            <!-- 7 Brown Desks with Glowing Blue Screens -->
+            <g id="desksRow">
+              <g transform="translate(74, 396)"><rect x="0" y="8" width="64" height="24" fill="#6b3714" stroke="#3f1e07" stroke-width="2" /><rect x="20" y="14" width="24" height="12" fill="#0ea5e9" /></g>
+              <g transform="translate(150, 396)"><rect x="0" y="8" width="64" height="24" fill="#6b3714" stroke="#3f1e07" stroke-width="2" /><rect x="20" y="14" width="24" height="12" fill="#0ea5e9" /></g>
+              <g transform="translate(226, 396)"><rect x="0" y="8" width="64" height="24" fill="#6b3714" stroke="#3f1e07" stroke-width="2" /><rect x="20" y="14" width="24" height="12" fill="#0ea5e9" /></g>
+              <g transform="translate(302, 396)"><rect x="0" y="8" width="64" height="24" fill="#6b3714" stroke="#3f1e07" stroke-width="2" /><rect x="20" y="14" width="24" height="12" fill="#0ea5e9" /></g>
+              <g transform="translate(378, 396)"><rect x="0" y="8" width="64" height="24" fill="#6b3714" stroke="#3f1e07" stroke-width="2" /><rect x="20" y="14" width="24" height="12" fill="#0ea5e9" /></g>
+              <g transform="translate(454, 396)"><rect x="0" y="8" width="64" height="24" fill="#6b3714" stroke="#3f1e07" stroke-width="2" /><rect x="20" y="14" width="24" height="12" fill="#0ea5e9" /></g>
+              <g transform="translate(530, 396)"><rect x="0" y="8" width="64" height="24" fill="#6b3714" stroke="#3f1e07" stroke-width="2" /><rect x="20" y="14" width="24" height="12" fill="#0ea5e9" /></g>
+            </g>
+            <!-- Green Mat Strip -->
+            <rect x="154" y="428" width="332" height="12" fill="#15803d" stroke="#22c55e" stroke-width="1.5" />
+            <g transform="translate(32, 412)">
+              <rect x="0" y="16" width="16" height="14" fill="#8b4513" />
+              <circle cx="8" cy="10" r="10" fill="#16a34a" />
+            </g>
+
+            <!-- SHIP Bay -->
+            <rect x="618" y="356" width="136" height="92" fill="#16a34a" stroke="#4ade80" stroke-width="2.5" />
+            <rect x="648" y="346" width="76" height="20" fill="#182234" stroke="#64748b" stroke-width="1.5" />
+            <text x="686" y="360" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">SHIP</text>
+
+            <!-- RETRY BAY -->
+            <rect x="762" y="356" width="146" height="92" fill="#64748b" stroke="#94a3b8" stroke-width="2.5" />
+            <rect x="796" y="346" width="78" height="20" fill="#182234" stroke="#64748b" stroke-width="1.5" />
+            <text x="835" y="360" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">RETRY BAY</text>
+
+            <!-- Bots Rendered Dynamically Matching 2nd Image -->
+            <g id="botsLayer"></g>
+          </svg>
+        </div>
+
+        <div id="botCardsGrid" class="bot-cards"></div>
+      </div>
+
+      <!-- Dispatch Form -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Dispatch Task / Skill Check / Playbook</h2>
+          <span class="muted" id="estPreviewLabel">Est. time: ~20s</span>
+        </div>
+        <form id="dispatchForm" class="form-grid" onsubmit="handleDispatch(event)">
+          <div class="row-2">
+            <div>
+              <label for="targetBotSelect">Target Bot</label>
+              <select id="targetBotSelect" onchange="updateFormEtaPreview()">
+                <option value="AUTO_MANAGER">Auto-Delegate (Smart Route)</option>
+                <option value="Vision_Bot">Vision_Bot (SVG / Visual / Media Playbook)</option>
+                <option value="Director_Bot">Director_Bot (Architecture / Plans / Specs)</option>
+                <option value="Archiver_Bot">Archiver_Bot (Docs / PDF / Sheet / Slides)</option>
+                <option value="Guide_Bot">Guide_Bot (Reference Check / QA Audit)</option>
+              </select>
+            </div>
+            <div>
+              <label for="outputFormatSelect">Output Deliverable</label>
+              <select id="outputFormatSelect" onchange="updateFormEtaPreview()">
+                <option value="AUTO">Auto (Drive Doc + Smart Output)</option>
+                <option value="SVG">SVG Drawing / Blueprint / Diagram</option>
+                <option value="PDF">PDF Report / Guide (Saved to Drive)</option>
+                <option value="DOC">Google Doc (Word-Style Document)</option>
+                <option value="SHEET">Google Sheet / CSV Table</option>
+                <option value="SLIDES">Google Slides (PPT-Style Deck)</option>
+                <option value="MEDIA_PLAYBOOK">2-Option Image/Video Free & Software Playbook</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="softwareContextInput">Software / Tools Context (Optional — e.g., Bambu Studio, Bambu Lab P1S, Canva, Blender, Excel)</label>
+            <input id="softwareContextInput" type="text" placeholder="e.g., Bambu Studio, Bambu Lab P1S PLA filaments, Canva" />
+          </div>
+
+          <div>
+            <label for="referenceNotesInput">Reference Notes / Inspiration / Standards to Check Against (Optional)</label>
+            <textarea id="referenceNotesInput" placeholder="Paste reference rules, dimensions, checklist criteria, or describe an uploaded image/video inspiration you want recreated..."></textarea>
+          </div>
+
+          <div>
+            <label for="promptInput">Task Instruction</label>
+            <textarea id="promptInput" required oninput="updateFormEtaPreview()" placeholder="Examples:
+• Check this draft against my reference notes and list any gaps.
+• Create a 5-slide presentation outline on Q1 cost reduction.
+• I uploaded a reference video/image I want to recreate as inspiration — give me 2 detailed step-by-step options (all-free sites vs. combined software + free sites) with copy-paste prompts."></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="primary">Dispatch Task</button>
+            <button type="button" class="success" onclick="runQueueStep()">Dispatch & Run Next</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <!-- Active & Queued Tasks -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Active & Queued Tasks</h2>
+          <span class="muted" id="activeCountLabel">0 active/queued</span>
+        </div>
+        <div id="activeTasksList" class="task-list"></div>
+      </div>
+
+      <!-- Completed Tasks -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Completed Tasks</h2>
+          <span class="muted" id="completedCountLabel">0 completed</span>
+        </div>
+        <div id="completedTasksList" class="task-list"></div>
+      </div>
+    </section>
+
+    <!-- Persistent Bot Skills & Reference Checklists -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Bot Skills & Reference Rules (Saved in Sheets)</h2>
+        <span class="muted">Bots automatically load matching active skills when tasks run</span>
+      </div>
+
+      <form id="skillForm" class="form-grid" onsubmit="handleSaveSkill(event)">
+        <div class="row-2">
+          <div>
+            <label for="skillNameInput">Skill Name</label>
+            <input id="skillNameInput" type="text" required placeholder="e.g., Reference Spec Checker" />
+          </div>
+          <div>
+            <label for="skillBotSelect">Applies To Bot</label>
+            <select id="skillBotSelect">
+              <option value="ALL">ALL Bots</option>
+              <option value="Guide_Bot">Guide_Bot</option>
+              <option value="Director_Bot">Director_Bot</option>
+              <option value="Vision_Bot">Vision_Bot</option>
+              <option value="Archiver_Bot">Archiver_Bot</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="skillKeywordsInput">Trigger Keywords (comma-separated)</label>
+          <input id="skillKeywordsInput" type="text" placeholder="e.g., check, verify, reference, audit, checklist" />
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label for="skillReferenceInput">Reference Rules / Standards / Checklist</label>
+            <textarea id="skillReferenceInput" placeholder="Rules or standards bots should check against..."></textarea>
+          </div>
+          <div>
+            <label for="skillInstructionsInput">Bot Execution Instructions</label>
+            <textarea id="skillInstructionsInput" placeholder="How the bot should perform this skill step by step..."></textarea>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="primary">Save Skill to Sheets</button>
+        </div>
+      </form>
+
+      <div id="skillsList" class="skill-list"></div>
+    </section>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" onclick="backdropClose(event, 'settingsModal')">
+    <div class="modal">
+      <div class="card-header">
+        <h3 class="card-title">Feed URL & Command Passcode</h3>
+        <button onclick="closeModal('settingsModal')">Close</button>
+      </div>
+      <div>
+        <label for="feedUrlInput">Apps Script Web App (/exec) URL</label>
+        <input id="feedUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div>
+        <label for="passcodeInput">Command Passcode (if set in Script Properties)</label>
+        <input id="passcodeInput" type="password" placeholder="Optional passcode" />
+      </div>
+      <div class="btn-row">
+        <button class="primary" onclick="saveFeedSettings()">Save & Live Sync</button>
+        <button onclick="useDemoMode()">Use Demo / Preview Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Inspector Modal -->
+  <div id="inspectorModal" class="modal-backdrop" onclick="backdropClose(event, 'inspectorModal')">
+    <div class="modal">
+      <div class="card-header">
+        <h3 class="card-title" id="inspectorTitle">Task Output</h3>
+        <button onclick="closeModal('inspectorModal')">Close</button>
+      </div>
+      <div id="inspectorMeta" class="muted"></div>
+      <div class="btn-row" id="inspectorActions"></div>
+      <div id="inspectorSvgContainer" class="svg-preview" style="display:none;"></div>
+      <div id="inspectorTextContainer" class="output-box"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_URL_KEY = 'cpo_phase3_exec_url';
+    const STORAGE_PASS_KEY = 'cpo_phase3_passcode';
+
+    const ZONES = {
+      LOUNGE: { x: 224, y: 156 },
+      COFFEE: { x: 478, y: 158 },
+      REST: { x: 758, y: 162 },
+      DESK_1: { x: 106, y: 384 },
+      DESK_2: { x: 182, y: 384 },
+      DESK_3: { x: 258, y: 384 },
+      DESK_4: { x: 334, y: 384 },
+      SHIP: { x: 676, y: 404 },
+      RETRY: { x: 822, y: 404 }
+    };
+
+    const BOT_CONFIG = {
+      Vision_Bot: {
+        shortName: 'Vision',
+        role: 'Visual & Media Strategist',
+        etaSeconds: 22,
+        eyeColor: '#22c55e',
+        tagColor: '#6d28d9',
+        defaultX: ZONES.LOUNGE.x,
+        defaultY: ZONES.LOUNGE.y,
+        defaultState: 'IDLE',
+        deskX: ZONES.DESK_1.x,
+        deskY: ZONES.DESK_1.y
+      },
+      Director_Bot: {
+        shortName: 'Director',
+        role: 'Technical & Workflow Architect',
+        etaSeconds: 24,
+        eyeColor: '#22c55e',
+        tagColor: '#0284c7',
+        defaultX: ZONES.COFFEE.x,
+        defaultY: ZONES.COFFEE.y,
+        defaultState: 'IDLE',
+        deskX: ZONES.DESK_2.x,
+        deskY: ZONES.DESK_2.y
+      },
+      Archiver_Bot: {
+        shortName: 'Archiver',
+        role: 'Documentation & File Specialist',
+        etaSeconds: 18,
+        eyeColor: '#22c55e',
+        tagColor: '#0f766e',
+        defaultX: ZONES.DESK_1.x,
+        defaultY: ZONES.DESK_1.y,
+        defaultState: 'WORKING',
+        deskX: ZONES.DESK_3.x,
+        deskY: ZONES.DESK_3.y
+      },
+      Guide_Bot: {
+        shortName: 'Guide',
+        role: 'QA Reviewer & Step-by-Step Coach',
+        etaSeconds: 16,
+        eyeColor: '#22c55e',
+        tagColor: '#047857',
+        defaultX: ZONES.REST.x,
+        defaultY: ZONES.REST.y,
+        defaultState: 'IDLE',
+        deskX: ZONES.DESK_4.x,
+        deskY: ZONES.DESK_4.y
+      }
+    };
+
+    let state = {
+      live: false,
+      activePreset: 'default',
+      bots: {},
+      tasks: [],
+      skills: [],
+      accomplishments: []
+    };
+
+    let walkTimer = null;
+
+    function initDefaultBots() {
+      state.bots = {};
+      Object.keys(BOT_CONFIG).forEach(k => {
+        const c = BOT_CONFIG[k];
+        state.bots[k] = {
+          shortName: c.shortName,
+          role: c.role,
+          etaSeconds: c.etaSeconds,
+          eyeColor: c.eyeColor,
+          tagColor: c.tagColor,
+          x: c.defaultX,
+          y: c.defaultY,
+          stateLabel: c.defaultState
+        };
+      });
+    }
+
+    initDefaultBots();
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function openSettingsModal() {
+      document.getElementById('feedUrlInput').value = localStorage.getItem(STORAGE_URL_KEY) || '';
+      document.getElementById('passcodeInput').value = localStorage.getItem(STORAGE_PASS_KEY) || '';
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function backdropClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function saveFeedSettings() {
+      const url = document.getElementById('feedUrlInput').value.trim();
+      const pass = document.getElementById('passcodeInput').value;
+      localStorage.setItem(STORAGE_URL_KEY, url);
+      localStorage.setItem(STORAGE_PASS_KEY, pass);
+      closeModal('settingsModal');
+      syncDashboard();
+    }
+
+    function useDemoMode() {
+      localStorage.removeItem(STORAGE_URL_KEY);
+      closeModal('settingsModal');
+      loadDemoData();
+      showToast('Switched to Demo / Preview mode.');
+    }
+
+    function updateModeAndDemoBar() {
+      const pill = document.getElementById('modePill');
+      const bar = document.getElementById('demoPreviewBar');
+      const url = (localStorage.getItem(STORAGE_URL_KEY) || '').trim();
+      const isLive = Boolean(state.live && url);
+
+      if (isLive) {
+        pill.textContent = 'LIVE • APPS SCRIPT';
+        pill.className = 'pill live';
+        bar.classList.add('hidden');
+      } else {
+        pill.textContent = 'DEMO / PREVIEW';
+        pill.className = 'pill demo';
+        bar.classList.remove('hidden');
+      }
+    }
+
+    function setActivePresetButton(key) {
+      state.activePreset = key;
+      document.querySelectorAll('.demo-btn').forEach(b => b.classList.remove('active'));
+      const activeEl = document.getElementById(`btn-preset-${key}`);
+      if (activeEl) activeEl.classList.add('active');
+    }
+
+    function applyDemoPreset(preset) {
+      if (walkTimer) {
+        clearInterval(walkTimer);
+        walkTimer = null;
+      }
+      setActivePresetButton(preset);
+
+      if (preset === 'default') {
+        initDefaultBots();
+      } else if (preset === 'idle') {
+        state.bots.Vision_Bot.x = ZONES.LOUNGE.x; state.bots.Vision_Bot.y = ZONES.LOUNGE.y; state.bots.Vision_Bot.stateLabel = 'IDLE';
+        state.bots.Director_Bot.x = ZONES.COFFEE.x; state.bots.Director_Bot.y = ZONES.COFFEE.y; state.bots.Director_Bot.stateLabel = 'IDLE';
+        state.bots.Archiver_Bot.x = ZONES.COFFEE.x - 42; state.bots.Archiver_Bot.y = ZONES.COFFEE.y + 6; state.bots.Archiver_Bot.stateLabel = 'IDLE';
+        state.bots.Guide_Bot.x = ZONES.REST.x; state.bots.Guide_Bot.y = ZONES.REST.y; state.bots.Guide_Bot.stateLabel = 'IDLE';
+      } else if (preset === 'working') {
+        state.bots.Vision_Bot.x = ZONES.DESK_1.x; state.bots.Vision_Bot.y = ZONES.DESK_1.y; state.bots.Vision_Bot.stateLabel = 'WORKING';
+        state.bots.Director_Bot.x = ZONES.DESK_2.x; state.bots.Director_Bot.y = ZONES.DESK_2.y; state.bots.Director_Bot.stateLabel = 'WORKING';
+        state.bots.Archiver_Bot.x = ZONES.DESK_3.x; state.bots.Archiver_Bot.y = ZONES.DESK_3.y; state.bots.Archiver_Bot.stateLabel = 'WORKING';
+        state.bots.Guide_Bot.x = ZONES.DESK_4.x; state.bots.Guide_Bot.y = ZONES.DESK_4.y; state.bots.Guide_Bot.stateLabel = 'WORKING';
+      } else if (preset === 'done') {
+        state.bots.Vision_Bot.x = ZONES.SHIP.x; state.bots.Vision_Bot.y = ZONES.SHIP.y - 10; state.bots.Vision_Bot.stateLabel = 'DONE';
+        state.bots.Director_Bot.x = ZONES.SHIP.x + 36; state.bots.Director_Bot.y = ZONES.SHIP.y + 14; state.bots.Director_Bot.stateLabel = 'DONE';
+        state.bots.Archiver_Bot.x = ZONES.SHIP.x - 6; state.bots.Archiver_Bot.y = ZONES.SHIP.y + 14; state.bots.Archiver_Bot.stateLabel = 'DONE';
+        state.bots.Guide_Bot.x = ZONES.SHIP.x + 36; state.bots.Guide_Bot.y = ZONES.SHIP.y - 10; state.bots.Guide_Bot.stateLabel = 'DONE';
+      } else if (preset === 'error') {
+        state.bots.Vision_Bot.x = ZONES.RETRY.x - 16; state.bots.Vision_Bot.y = ZONES.RETRY.y - 8; state.bots.Vision_Bot.stateLabel = 'RETRY';
+        state.bots.Director_Bot.x = ZONES.RETRY.x + 28; state.bots.Director_Bot.y = ZONES.RETRY.y - 8; state.bots.Director_Bot.stateLabel = 'RETRY';
+        state.bots.Archiver_Bot.x = ZONES.RETRY.x - 16; state.bots.Archiver_Bot.y = ZONES.RETRY.y + 16; state.bots.Archiver_Bot.stateLabel = 'RETRY';
+        state.bots.Guide_Bot.x = ZONES.RETRY.x + 28; state.bots.Guide_Bot.y = ZONES.RETRY.y + 16; state.bots.Guide_Bot.stateLabel = 'RETRY';
+      }
+
+      renderOfficeAndBots();
+    }
+
+    function runWalkPipelineDemo() {
+      if (walkTimer) {
+        clearInterval(walkTimer);
+        walkTimer = null;
+      }
+      setActivePresetButton('walk');
+      const steps = ['idle', 'working', 'done', 'default'];
+      let idx = 0;
+      applyDemoPreset(steps[idx]);
+      setActivePresetButton('walk');
+      walkTimer = setInterval(() => {
+        idx += 1;
+        if (idx >= steps.length) {
+          clearInterval(walkTimer);
+          walkTimer = null;
+          setActivePresetButton('default');
+          return;
+        }
+        applyDemoPreset(steps[idx]);
+        setActivePresetButton('walk');
+      }, 1500);
+    }
+
+    function loadDemoData() {
+      state.live = false;
+      updateModeAndDemoBar();
+      if (state.tasks.length === 0) {
+        state.tasks = [
+          {
+            task_id: 'TSK-DEMO-001',
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            status: 'DONE',
+            target_bot: 'Vision_Bot',
+            output_format: 'MEDIA_PLAYBOOK',
+            software_context: 'Bambu Studio, Bambu Lab P1S, Canva',
+            prompt: 'Recreate a reference video/image concept into a 2-option step-by-step guide.',
+            reference_notes: 'Keep steps practical and copy-paste ready.',
+            eta_seconds: 22,
+            started_at: new Date(Date.now() - 20000).toISOString(),
+            result_text: 'Connect your /exec URL in Feed & Passcode to execute live tasks on your Google Sheet & Gemini API.',
+            svg_code: '',
+            drive_url: '',
+            drive_file_name: '',
+            error_message: ''
+          }
+        ];
+      }
+      if (state.skills.length === 0) {
+        state.skills = [
+          {
+            skill_id: 'SKL-REF-AUDIT',
+            skill_name: 'Reference Standard & Checklist Verifier',
+            bot_name: 'ALL',
+            trigger_keywords: 'check, verify, audit, reference, checklist',
+            reference_checklist: 'Compare every item against provided reference notes.',
+            instructions: 'Output Met, Partial, Missing/Conflict, and Fixes.',
+            active: true
+          }
+        ];
+      }
+      renderAll();
+    }
+
+    function getExecConfig() {
+      return {
+        url: (localStorage.getItem(STORAGE_URL_KEY) || '').trim(),
+        passcode: localStorage.getItem(STORAGE_PASS_KEY) || ''
+      };
+    }
+
+    async function apiGet(action) {
+      const { url, passcode } = getExecConfig();
+      if (!url) throw new Error('No /exec URL configured.');
+      const sep = url.indexOf('?') === -1 ? '?' : '&';
+      const fullUrl = `${url}${sep}action=${encodeURIComponent(action)}&passcode=${encodeURIComponent(passcode)}&_t=${Date.now()}`;
+      const res = await fetch(fullUrl, { method: 'GET' });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    async function apiPost(payload) {
+      const { url, passcode } = getExecConfig();
+      if (!url) throw new Error('No /exec URL configured.');
+      const body = Object.assign({}, payload, { passcode });
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Action failed');
+      return data;
+    }
+
+    async function syncDashboard() {
+      const { url } = getExecConfig();
+      if (!url) {
+        loadDemoData();
+        return;
+      }
+      try {
+        const data = await apiGet('status');
+        state.live = true;
+        if (data.bots) {
+          Object.keys(BOT_CONFIG).forEach(k => {
+            state.bots[k] = Object.assign({}, state.bots[k], data.bots[k] || {});
+          });
+        }
+        state.tasks = Array.isArray(data.tasks) ? data.tasks : [];
+        state.skills = Array.isArray(data.skills) ? data.skills : [];
+        state.accomplishments = Array.isArray(data.accomplishments) ? data.accomplishments : [];
+        updateModeAndDemoBar();
+        renderAll();
+      } catch (err) {
+        state.live = false;
+        updateModeAndDemoBar();
+        renderAll();
+        showToast('Sync issue: ' + err.message);
+      }
+    }
+
+    function updateFormEtaPreview() {
+      const bot = document.getElementById('targetBotSelect').value;
+      const fmt = document.getElementById('outputFormatSelect').value;
+      const prompt = document.getElementById('promptInput').value;
+      const baseMap = {
+        AUTO_MANAGER: 20,
+        Vision_Bot: 22,
+        Director_Bot: 24,
+        Archiver_Bot: 18,
+        Guide_Bot: 16
+      };
+      let eta = baseMap[bot] || 20;
+      if (['SLIDES', 'PPT', 'PDF', 'SVG', 'MEDIA_PLAYBOOK'].includes(fmt)) eta += 8;
+      eta += Math.min(18, Math.floor(prompt.length / 60) * 3);
+      document.getElementById('estPreviewLabel').textContent = `Est. time: ~${eta}s`;
+    }
+
+    async function handleDispatch(e) {
+      e.preventDefault();
+      const payload = {
+        action: 'dispatch_task',
+        target_bot: document.getElementById('targetBotSelect').value,
+        output_format: document.getElementById('outputFormatSelect').value,
+        software_context: document.getElementById('softwareContextInput').value.trim(),
+        reference_notes: document.getElementById('referenceNotesInput').value.trim(),
+        prompt: document.getElementById('promptInput').value.trim()
+      };
+
+      const { url } = getExecConfig();
+      if (!url) {
+        const eta = parseInt(document.getElementById('estPreviewLabel').textContent.replace(/\D/g, ''), 10) || 20;
+        state.tasks.unshift({
+          task_id: 'TSK-LOCAL-' + Date.now().toString().slice(-5),
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+          status: 'PENDING',
+          target_bot: payload.target_bot === 'AUTO_MANAGER' ? 'Director_Bot' : payload.target_bot,
+          output_format: payload.output_format,
+          software_context: payload.software_context,
+          prompt: payload.prompt,
+          reference_notes: payload.reference_notes,
+          eta_seconds: eta,
+          started_at: '',
+          result_text: '',
+          svg_code: '',
+          drive_url: '',
+          drive_file_name: '',
+          error_message: ''
+        });
+        document.getElementById('promptInput').value = '';
+        updateFormEtaPreview();
+        renderAll();
+        showToast('Added task in preview mode. Connect /exec URL to execute.');
+        return;
+      }
+
+      try {
+        await apiPost(payload);
+        document.getElementById('promptInput').value = '';
+        updateFormEtaPreview();
+        await syncDashboard();
+        showToast('Task dispatched to Queue.');
+      } catch (err) {
+        showToast('Dispatch error: ' + err.message);
+      }
+    }
+
+    async function runQueueStep() {
+      const { url } = getExecConfig();
+      const nextTask = state.tasks.find(t => t.status === 'RUNNING') || state.tasks.find(t => t.status === 'PENDING');
+
+      if (!url) {
+        if (!nextTask) {
+          showToast('No pending tasks in preview queue.');
+          return;
+        }
+        nextTask.status = 'RUNNING';
+        nextTask.started_at = new Date().toISOString();
+        renderAll();
+        setTimeout(() => {
+          nextTask.status = 'DONE';
+          nextTask.result_text = `[Preview Completed] Processed "${nextTask.prompt}" with format ${nextTask.output_format}. Connect your /exec URL for live Gemini output & Google Drive export.`;
+          renderAll();
+          showToast('Preview task finished.');
+        }, 1200);
+        return;
+      }
+
+      if (nextTask) {
+        nextTask.status = 'RUNNING';
+        nextTask.started_at = nextTask.started_at || new Date().toISOString();
+        renderAll();
+      }
+
+      try {
+        showToast('Running next queued task...');
+        const data = await apiPost({ action: 'run_queue' });
+        if (data.bots) {
+          Object.keys(BOT_CONFIG).forEach(k => {
+            state.bots[k] = Object.assign({}, state.bots[k], data.bots[k] || {});
+          });
+        }
+        state.tasks = Array.isArray(data.tasks) ? data.tasks : state.tasks;
+        state.skills = Array.isArray(data.skills) ? data.skills : state.skills;
+        state.accomplishments = Array.isArray(data.accomplishments) ? data.accomplishments : state.accomplishments;
+        renderAll();
+        showToast(data.processed ? 'Task completed & saved to Drive!' : 'Queue is empty.');
+      } catch (err) {
+        await syncDashboard();
+        showToast('Queue run error: ' + err.message);
+      }
+    }
+
+    async function retryTask(taskId) {
+      const { url } = getExecConfig();
+      if (!url) {
+        const t = state.tasks.find(x => x.task_id === taskId);
+        if (t) { t.status = 'PENDING'; t.error_message = ''; renderAll(); }
+        return;
+      }
+      try {
+        await apiPost({ action: 'retry_task', task_id: taskId });
+        await syncDashboard();
+        showToast('Task re-queued.');
+      } catch (err) {
+        showToast('Retry failed: ' + err.message);
+      }
+    }
+
+    async function cancelTask(taskId) {
+      const { url } = getExecConfig();
+      if (!url) {
+        const t = state.tasks.find(x => x.task_id === taskId);
+        if (t) { t.status = 'CANCELLED'; renderAll(); }
+        return;
+      }
+      try {
+        await apiPost({ action: 'cancel_task', task_id: taskId });
+        await syncDashboard();
+        showToast('Task cancelled.');
+      } catch (err) {
+        showToast('Cancel failed: ' + err.message);
+      }
+    }
+
+    async function handleSaveSkill(e) {
+      e.preventDefault();
+      const skill = {
+        skill_name: document.getElementById('skillNameInput').value.trim(),
+        bot_name: document.getElementById('skillBotSelect').value,
+        trigger_keywords: document.getElementById('skillKeywordsInput').value.trim(),
+        reference_checklist: document.getElementById('skillReferenceInput').value.trim(),
+        instructions: document.getElementById('skillInstructionsInput').value.trim(),
+        active: true
+      };
+      const { url } = getExecConfig();
+      if (!url) {
+        state.skills.unshift(Object.assign({ skill_id: 'SKL-' + Date.now().toString().slice(-4) }, skill));
+        document.getElementById('skillForm').reset();
+        renderSkills();
+        showToast('Skill saved in preview mode.');
+        return;
+      }
+      try {
+        const data = await apiPost({ action: 'save_skill', skill });
+        state.skills = data.skills || state.skills;
+        document.getElementById('skillForm').reset();
+        renderSkills();
+        showToast('Skill saved to Google Sheets.');
+      } catch (err) {
+        showToast('Skill save error: ' + err.message);
+      }
+    }
+
+    async function toggleSkill(skillId, currentActive) {
+      const nextActive = !currentActive;
+      const { url } = getExecConfig();
+      if (!url) {
+        const s = state.skills.find(x => x.skill_id === skillId);
+        if (s) s.active = nextActive;
+        renderSkills();
+        return;
+      }
+      try {
+        const data = await apiPost({ action: 'toggle_skill', skill_id: skillId, active: nextActive });
+        state.skills = data.skills || state.skills;
+        renderSkills();
+        showToast(nextActive ? 'Skill enabled.' : 'Skill paused.');
+      } catch (err) {
+        showToast('Toggle error: ' + err.message);
+      }
+    }
+
+    function getRemainingSeconds(task) {
+      const eta = Number(task.eta_seconds || 20);
+      if (task.status !== 'RUNNING') return eta;
+      const startedMs = task.started_at ? Date.parse(task.started_at) : Date.now();
+      const elapsedSec = Math.max(0, Math.floor((Date.now() - startedMs) / 1000));
+      return Math.max(0, eta - elapsedSec);
+    }
+
+    function formatCountdown(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return m > 0 ? `${m}m ${String(s).padStart(2, '0')}s` : `${s}s`;
+    }
+
+    function renderOfficeAndBots() {
+      const nowStr = new Date().toLocaleTimeString([], { hour12: false });
+      const runningTask = state.tasks.find(t => t.status === 'RUNNING');
+      const banner = document.getElementById('activeEtaBanner');
+
+      if (runningTask) {
+        const rem = getRemainingSeconds(runningTask);
+        banner.textContent = `${runningTask.target_bot} WORKING • ETA ~${runningTask.eta_seconds}s • Left: ${formatCountdown(rem)} • ${nowStr}`;
+      } else {
+        banner.textContent = `Last check: ${nowStr}`;
+      }
+
+      const bobOffset = Math.round(Math.sin(Date.now() / 240) * 1.5);
+      const botsLayer = document.getElementById('botsLayer');
+      const botNames = Object.keys(BOT_CONFIG);
+
+      const svgSprites = botNames.map(botName => {
+        const base = BOT_CONFIG[botName];
+        const b = Object.assign({}, base, state.bots[botName] || {});
+        const isRunningBot = Boolean(runningTask && runningTask.target_bot === botName);
+        const rem = isRunningBot ? getRemainingSeconds(runningTask) : (b.etaSeconds || base.etaSeconds);
+
+        let x = Number(b.x ?? base.defaultX);
+        let y = Number(b.y ?? base.defaultY);
+        let statusText = b.stateLabel || base.defaultState;
+        let tagBg = b.tagColor || base.tagColor;
+
+        if (isRunningBot) {
+          x = base.deskX;
+          y = base.deskY + bobOffset;
+          statusText = formatCountdown(rem);
+          tagBg = '#0284c7';
+        } else if (statusText === 'WORKING') {
+          y = y + bobOffset;
+          tagBg = '#0284c7';
+        } else if (statusText === 'DONE') {
+          tagBg = '#15803d';
+        } else if (statusText === 'RETRY') {
+          tagBg = '#b45309';
+        }
+
+        const pillText = `${b.shortName || base.shortName} • ${statusText}`;
+        const pillW = Math.max(84, pillText.length * 6.2 + 12);
+        const eyeFill = '#34d399';
+
+        // Exact 2nd-image bot look: white shell with dark visor screen, green eyes, floating hands, oval shadow
+        return `
+          <g transform="translate(${x}, ${y})">
+            <ellipse cx="0" cy="14" rx="14" ry="3.5" fill="rgba(0,0,0,0.28)" />
+            <rect x="${-pillW / 2}" y="-33" width="${pillW}" height="15" rx="2" fill="${tagBg}" stroke="#0f172a" stroke-width="1.5" />
+            <text x="0" y="-22" fill="#ffffff" font-size="8.8" font-weight="bold" text-anchor="middle">${escapeHtml(pillText)}</text>
+
+            <!-- Left & Right Floating Hands -->
+            <circle cx="-22" cy="3" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="2.4" />
+            <circle cx="22" cy="3" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="2.4" />
+
+            <!-- White Rounded Helmet Shell -->
+            <rect x="-16" y="-10" width="32" height="19" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="2.6" />
+
+            <!-- Dark Recessed Screen Visor -->
+            <rect x="-12" y="-7" width="24" height="11" rx="4.5" fill="#0a1322" />
+
+            <!-- Two Glowing Green Pixel Eyes -->
+            <rect x="-8" y="-4.5" width="5.5" height="6" rx="1.2" fill="${eyeFill}" />
+            <rect x="2.5" y="-4.5" width="5.5" height="6" rx="1.2" fill="${eyeFill}" />
+          </g>
+        `;
+      }).join('');
+
+      if (botsLayer) {
+        botsLayer.innerHTML = svgSprites;
+      }
+
+      const cardsHtml = botNames.map(botName => {
+        const base = BOT_CONFIG[botName];
+        const b = Object.assign({}, base, state.bots[botName] || {});
+        const isRunningBot = Boolean(runningTask && runningTask.target_bot === botName);
+        const rem = isRunningBot ? getRemainingSeconds(runningTask) : (b.etaSeconds || base.etaSeconds);
+        const statusText = isRunningBot ? formatCountdown(rem) : (b.stateLabel || base.defaultState);
+
+        return `
+          <div class="bot-card ${isRunningBot || statusText === 'WORKING' ? 'working' : ''}">
+            <div class="bot-top">
+              <span class="bot-name">${botName}</span>
+              <span class="countdown-badge ${isRunningBot ? '' : 'idle'}">
+                ${isRunningBot ? '⏱ ' + formatCountdown(rem) : 'ETA ~' + (b.etaSeconds || base.etaSeconds) + 's'}
+              </span>
+            </div>
+            <div class="muted">${b.role || base.role}</div>
+            <div class="muted" style="margin-top:4px;">
+              Status: <strong>${escapeHtml(statusText)}</strong>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('botCardsGrid').innerHTML = cardsHtml;
+    }
+
+    function renderTasks() {
+      const activeTasks = state.tasks.filter(t => ['PENDING', 'RUNNING', 'FAILED'].includes(String(t.status || '').toUpperCase()));
+      const completedTasks = state.tasks.filter(t => ['DONE', 'CANCELLED'].includes(String(t.status || '').toUpperCase()));
+
+      document.getElementById('activeCountLabel').textContent = `${activeTasks.length} active/queued/failed`;
+      document.getElementById('completedCountLabel').textContent = `${completedTasks.length} completed/closed`;
+
+      document.getElementById('activeTasksList').innerHTML = activeTasks.length === 0
+        ? '<div class="muted">No active or pending tasks right now.</div>'
+        : activeTasks.map(t => {
+            const rem = getRemainingSeconds(t);
+            const timeInfo = t.status === 'RUNNING'
+              ? `Countdown: ${formatCountdown(rem)} (ETA ~${t.eta_seconds}s)`
+              : `Est. time: ~${t.eta_seconds || 20}s`;
+            return `
+              <div class="task-item">
+                <div class="task-head">
+                  <div>
+                    <strong>${escapeHtml(t.task_id)}</strong> • <span class="muted">${escapeHtml(t.target_bot)} • ${escapeHtml(t.output_format)} • ${timeInfo}</span>
+                  </div>
+                  <span class="status-tag st-${escapeHtml(t.status)}">${escapeHtml(t.status)}</span>
+                </div>
+                <div class="task-prompt">${escapeHtml(t.prompt)}</div>
+                ${t.error_message ? `<div class="muted" style="color:#fda4af;">${escapeHtml(t.error_message)}</div>` : ''}
+                <div class="task-actions">
+                  ${t.status === 'FAILED' ? `<button class="warn" onclick="retryTask('${escapeAttr(t.task_id)}')">Retry</button>` : ''}
+                  ${['PENDING', 'RUNNING'].includes(t.status) ? `<button class="danger" onclick="cancelTask('${escapeAttr(t.task_id)}')">Cancel</button>` : ''}
+                  ${t.result_text || t.svg_code ? `<button onclick="inspectTask('${escapeAttr(t.task_id)}')">View Output</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      document.getElementById('completedTasksList').innerHTML = completedTasks.length === 0
+        ? '<div class="muted">No completed tasks yet.</div>'
+        : completedTasks.map(t => `
+            <div class="task-item">
+              <div class="task-head">
+                <div>
+                  <strong>${escapeHtml(t.task_id)}</strong> • <span class="muted">${escapeHtml(t.target_bot)} • ${escapeHtml(t.output_format)}</span>
+                </div>
+                <span class="status-tag st-${escapeHtml(t.status)}">${escapeHtml(t.status)}</span>
+              </div>
+              <div class="task-prompt">${escapeHtml(t.prompt)}</div>
+              <div class="task-actions">
+                <button class="primary" onclick="inspectTask('${escapeAttr(t.task_id)}')">Open & Download</button>
+                ${t.drive_url ? `<a href="${escapeAttr(t.drive_url)}" target="_blank" rel="noopener"><button type="button">Google Drive</button></a>` : ''}
+                <button class="warn" onclick="retryTask('${escapeAttr(t.task_id)}')">Run Again</button>
+              </div>
+            </div>
+          `).join('');
+    }
+
+    function renderSkills() {
+      const list = document.getElementById('skillsList');
+      if (!state.skills || state.skills.length === 0) {
+        list.innerHTML = '<div class="muted">No skills configured yet.</div>';
+        return;
+      }
+      list.innerHTML = state.skills.map(s => `
+        <div class="skill-item">
+          <div style="max-width:78%;">
+            <div><strong>${escapeHtml(s.skill_name)}</strong> <span class="muted">(${escapeHtml(s.skill_id)} • Bot: ${escapeHtml(s.bot_name)})</span></div>
+            <div class="muted" style="margin-top:3px;">Triggers: ${escapeHtml(s.trigger_keywords || 'Any matching task')}</div>
+            ${s.reference_checklist ? `<div class="muted" style="margin-top:3px;">Reference: ${escapeHtml(s.reference_checklist)}</div>` : ''}
+            ${s.instructions ? `<div style="font-size:12px; margin-top:4px;">${escapeHtml(s.instructions)}</div>` : ''}
+          </div>
+          <div>
+            <button class="${s.active ? 'success' : ''}" onclick="toggleSkill('${escapeAttr(s.skill_id)}', ${Boolean(s.active)})">
+              ${s.active ? 'Active' : 'Paused'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function inspectTask(taskId) {
+      const t = state.tasks.find(x => x.task_id === taskId);
+      if (!t) return;
+
+      document.getElementById('inspectorTitle').textContent = `${t.task_id} — ${t.target_bot} (${t.status})`;
+      document.getElementById('inspectorMeta').textContent =
+        `Format: ${t.output_format} | Est: ~${t.eta_seconds || 20}s${t.drive_file_name ? ' | File: ' + t.drive_file_name : ''}`;
+
+      const svgBox = document.getElementById('inspectorSvgContainer');
+      if (t.svg_code) {
+        svgBox.style.display = 'block';
+        svgBox.innerHTML = t.svg_code;
+      } else {
+        svgBox.style.display = 'none';
+        svgBox.innerHTML = '';
+      }
+
+      document.getElementById('inspectorTextContainer').textContent =
+        t.result_text || t.error_message || 'No text output recorded.';
+
+      const actionsEl = document.getElementById('inspectorActions');
+      const buttons = [];
+      if (t.result_text) {
+        buttons.push(`<button class="primary" onclick="downloadTaskOutput('${escapeAttr(t.task_id)}', 'txt')">Download Output (.txt)</button>`);
+      }
+      if (t.svg_code) {
+        buttons.push(`<button class="success" onclick="downloadTaskOutput('${escapeAttr(t.task_id)}', 'svg')">Download Drawing (.svg)</button>`);
+      }
+      if (t.drive_url) {
+        buttons.push(`<a href="${escapeAttr(t.drive_url)}" target="_blank" rel="noopener"><button type="button">Open in Google Drive</button></a>`);
+      }
+      actionsEl.innerHTML = buttons.join('');
+
+      document.getElementById('inspectorModal').classList.add('open');
+    }
+
+    function downloadTaskOutput(taskId, ext) {
+      const t = state.tasks.find(x => x.task_id === taskId);
+      if (!t) return;
+      const isSvg = ext === 'svg' && t.svg_code;
+      const content = isSvg ? t.svg_code : (t.result_text || '');
+      const mime = isSvg ? 'image/svg+xml;charset=utf-8' : 'text/plain;charset=utf-8';
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${t.task_id}.${isSvg ? 'svg' : 'txt'}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${t.task_id}.${isSvg ? 'svg' : 'txt'}`);
+    }
+
+    function renderAll() {
+      updateModeAndDemoBar();
+      renderOfficeAndBots();
+      renderTasks();
+      renderSkills();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+    }
+
+    setInterval(() => {
+      if (state.tasks.some(t => t.status === 'RUNNING')) {
+        renderOfficeAndBots();
+        renderTasks();
+      }
+    }, 1000);
+
+    setInterval(() => {
+      if (getExecConfig().url) {
+        syncDashboard();
+      }
+    }, 10000);
+
+    updateFormEtaPreview();
+    syncDashboard();
+  </script>
+</body>
+</html>
