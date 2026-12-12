@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cute Pixel Office — ₱0 Marketing HQ</title>
+  <style>
+    :root {
+      --bg: #0f1624;
+      --panel: #172033;
+      --panel-2: #1f2b44;
+      --border: #334468;
+      --text: #f3f7ff;
+      --muted: #98a8cc;
+      --accent: #5ce1e6;
+      --idle: #7aa2f7;
+      --working: #ffbe55;
+      --done: #5ce6be;
+      --error: #ff8fa3;
+      --shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      background: radial-gradient(circle at 50% 0%, #223154 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 12px;
+    }
+
+    .app {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #5ce1e6, #7aa2f7);
+      color: #0d1320;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      box-shadow: 0 0 16px rgba(92, 225, 230, 0.35);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: 0.4px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      background: var(--panel-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--idle);
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.primary {
+      background: #244561;
+      border-color: var(--accent);
+      color: #e6feff;
+      box-shadow: 0 0 12px rgba(92, 225, 230, 0.16);
+    }
+
+    button.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(92, 225, 230, 0.25);
+    }
+
+    .canvas-card {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #2e3d5e;
+      background: #2b2d38;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .controls-bar {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .demo-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .demo-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .settings-drawer {
+      display: none;
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      gap: 10px;
+      flex-direction: column;
+    }
+
+    .settings-drawer.open {
+      display: flex;
+    }
+
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-row label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .input-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    input[type="url"] {
+      flex: 1;
+      min-width: 220px;
+      background: #0f1522;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      color: var(--text);
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 10px;
+    }
+
+    .bot-card, .feed-card {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .bot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .bot-name {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .bot-role {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .bot-task {
+      font-size: 11px;
+      line-height: 1.4;
+      background: #121929;
+      border: 1px solid #293652;
+      border-radius: 9px;
+      padding: 7px 9px;
+      color: #dce6fc;
+      min-height: 44px;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge.IDLE { background: rgba(122, 162, 247, 0.18); color: var(--idle); border: 1px solid var(--idle); }
+    .badge.WORKING { background: rgba(255, 190, 85, 0.18); color: var(--working); border: 1px solid var(--working); }
+    .badge.DONE { background: rgba(92, 230, 190, 0.18); color: var(--done); border: 1px solid var(--done); }
+    .badge.ERROR { background: rgba(255, 143, 163, 0.18); color: var(--error); border: 1px solid var(--error); }
+
+    .feed-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .feed-header h2 {
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .task-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #121929;
+      border: 1px solid #293652;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
+    }
+
+    .task-meta {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">HQ</div>
+        <div>
+          <h1>CUTE PIXEL OFFICE</h1>
+          <p id="syncSubtitle">Demo Mode Active • Single-Floor RPG HQ</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill" id="overallPill">
+          <span class="dot" id="overallDot"></span>
+          <span id="overallText">IDLE</span>
+        </span>
+        <button id="refreshBtn" type="button">Sync Now</button>
+        <button id="settingsBtn" class="primary" type="button">Feed Settings</button>
+      </div>
+    </header>
+
+    <section class="settings-drawer" id="settingsDrawer">
+      <div class="field-row">
+        <label for="feedUrlInput">Google Apps Script Read-Only Web App URL (ends in <code>/exec</code> — never put API keys here):</label>
+        <div class="input-group">
+          <input id="feedUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+          <button id="saveUrlBtn" class="primary" type="button">Save &amp; Live Sync</button>
+          <button id="demoToggleBtn" type="button">Toggle Demo Mode</button>
+        </div>
+      </div>
+      <div style="font-size: 11px; color: var(--muted);">
+        Auto-polls every 20 seconds when Live Sync is enabled. Public feed only shows non-sensitive task status labels.
+      </div>
+    </section>
+
+    <section class="canvas-card">
+      <div class="canvas-wrap">
+        <canvas id="officeCanvas" width="960" height="580"></canvas>
+      </div>
+      <div class="controls-bar">
+        <div class="demo-buttons">
+          <span class="demo-label">Preview States:</span>
+          <button type="button" data-demo="IDLE" class="active">IDLE</button>
+          <button type="button" data-demo="WORKING">WORKING</button>
+          <button type="button" data-demo="DONE">DONE</button>
+          <button type="button" data-demo="ERROR">ERROR</button>
+        </div>
+        <span class="task-meta" id="lastUpdatedText">Last check: just now</span>
+      </div>
+    </section>
+
+    <section class="grid" id="botCards"></section>
+
+    <section class="feed-card">
+      <div class="feed-header">
+        <h2>SAFE QUEUE STATUS FEED</h2>
+        <span class="task-meta" id="modeBadge">MODE: DEMO</span>
+      </div>
+      <div class="task-list" id="taskList"></div>
+    </section>
+
+    <div class="footer-note">
+      ₱0 Stack • Google Sheets + Apps Script + Free Gemini API • Read-Only Public Status View
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_FEED_URL = "";
+    const STORAGE_KEY_URL = "pixel_office_feed_url_v1";
+    const STORAGE_KEY_DEMO = "pixel_office_demo_mode_v1";
+    const POLL_INTERVAL_MS = 20000;
+
+    // Single-floor top-down RPG pixel office coordinates (960x580 canvas)
+    // IDLE scatters bots:
+    // - Copywriter_Bot -> Playing at TV/Console & Board Game Rug (Top-Left)
+    // - Director_Bot   -> Resting on Couch/Bed Lounge (Top-Right)
+    // - Concierge_Bot  -> Talking at Dining/Coffee Table (Top-Center)
+    // - Maker_Bot      -> Talking at Dining/Coffee Table (Top-Center)
+    const BOT_ROSTER = [
+      {
+        id: "Copywriter_Bot",
+        shortLabel: "Copywriter",
+        role: "Social Posts",
+        idleActivity: "PLAYING",
+        shell: "#f8fbff",
+        accent: "#38bdf8",
+        visor: "#10253a",
+        desk: { x: 165, y: 492 },
+        idle: { x: 255, y: 155 },
+        celebrate: { x: 745, y: 488 },
+        alert: { x: 865, y: 488 }
+      },
+      {
+        id: "Director_Bot",
+        shortLabel: "Director",
+        role: "Short Scripts",
+        idleActivity: "RESTING",
+        shell: "#fff8f0",
+        accent: "#fb923c",
+        visor: "#2b190d",
+        desk: { x: 295, y: 492 },
+        idle: { x: 810, y: 270 },
+        celebrate: { x: 795, y: 488 },
+        alert: { x: 905, y: 488 }
+      },
+      {
+        id: "Concierge_Bot",
+        shortLabel: "Concierge",
+        role: "Lead Replies",
+        idleActivity: "TALKING",
+        shell: "#f0fdf9",
+        accent: "#10b981",
+        visor: "#0e2922",
+        desk: { x: 435, y: 492 },
+        idle: { x: 465, y: 175 },
+        celebrate: { x: 745, y: 532 },
+        alert: { x: 865, y: 532 }
+      },
+      {
+        id: "Maker_Bot",
+        shortLabel: "Maker",
+        role: "3D & Promos",
+        idleActivity: "TALKING",
+        shell: "#f7f5ff",
+        accent: "#8b5cf6",
+        visor: "#1c1336",
+        desk: { x: 565, y: 492 },
+        idle: { x: 565, y: 175 },
+        celebrate: { x: 795, y: 532 },
+        alert: { x: 905, y: 532 }
+      }
+    ];
+
+    const DEMO_SCENARIOS = {
+      IDLE: {
+        overallState: "IDLE",
+        tasks: [
+          { Task_ID: "TSK-001", Bot_Agent: "Copywriter_Bot", Task_Type: "Social_Post", Status: "IDLE", Updated_At: new Date().toISOString(), Summary_Label: "Game Lounge: Playing console & board game" },
+          { Task_ID: "TSK-002", Bot_Agent: "Director_Bot", Task_Type: "Short_Script", Status: "IDLE", Updated_At: new Date().toISOString(), Summary_Label: "Rest Room: Napping by warm lamps" },
+          { Task_ID: "TSK-003", Bot_Agent: "Concierge_Bot", Task_Type: "Lead_Reply", Status: "IDLE", Updated_At: new Date().toISOString(), Summary_Label: "Coffee Table: Chatting with Maker" },
+          { Task_ID: "TSK-004", Bot_Agent: "Maker_Bot", Task_Type: "3D_Print_Promo", Status: "IDLE", Updated_At: new Date().toISOString(), Summary_Label: "Coffee Table: Chatting with Concierge" }
+        ]
+      },
+      WORKING: {
+        overallState: "WORKING",
+        tasks: [
+          { Task_ID: "TSK-001", Bot_Agent: "Copywriter_Bot", Task_Type: "Social_Post", Status: "WORKING", Updated_At: new Date().toISOString(), Summary_Label: "Work Desk 1: Drafting promo copy" },
+          { Task_ID: "TSK-002", Bot_Agent: "Director_Bot", Task_Type: "Short_Script", Status: "WORKING", Updated_At: new Date().toISOString(), Summary_Label: "Work Desk 2: Writing video script" },
+          { Task_ID: "TSK-003", Bot_Agent: "Concierge_Bot", Task_Type: "Lead_Reply", Status: "WORKING", Updated_At: new Date().toISOString(), Summary_Label: "Work Desk 3: Answering inquiries" },
+          { Task_ID: "TSK-004", Bot_Agent: "Maker_Bot", Task_Type: "3D_Print_Promo", Status: "WORKING", Updated_At: new Date().toISOString(), Summary_Label: "Work Desk 4: Prepping 3D promo" }
+        ]
+      },
+      DONE: {
+        overallState: "DONE",
+        tasks: [
+          { Task_ID: "TSK-001", Bot_Agent: "Copywriter_Bot", Task_Type: "Social_Post", Status: "DONE", Updated_At: new Date().toISOString(), Summary_Label: "Trophy Corner: Social copy shipped" },
+          { Task_ID: "TSK-002", Bot_Agent: "Director_Bot", Task_Type: "Short_Script", Status: "DONE", Updated_At: new Date().toISOString(), Summary_Label: "Trophy Corner: Scene prompts ready" },
+          { Task_ID: "TSK-003", Bot_Agent: "Concierge_Bot", Task_Type: "Lead_Reply", Status: "DONE", Updated_At: new Date().toISOString(), Summary_Label: "Trophy Corner: Replies drafted" },
+          { Task_ID: "TSK-004", Bot_Agent: "Maker_Bot", Task_Type: "3D_Print_Promo", Status: "DONE", Updated_At: new Date().toISOString(), Summary_Label: "Trophy Corner: Promo ready" }
+        ]
+      },
+      ERROR: {
+        overallState: "ERROR",
+        tasks: [
+          { Task_ID: "TSK-001", Bot_Agent: "Copywriter_Bot", Task_Type: "Social_Post", Status: "DONE", Updated_At: new Date().toISOString(), Summary_Label: "Trophy Corner: Completed" },
+          { Task_ID: "TSK-002", Bot_Agent: "Director_Bot", Task_Type: "Short_Script", Status: "ERROR", Updated_At: new Date().toISOString(), Summary_Label: "Server/Printer Bay: Retry needed" },
+          { Task_ID: "TSK-003", Bot_Agent: "Concierge_Bot", Task_Type: "Lead_Reply", Status: "IDLE", Updated_At: new Date().toISOString(), Summary_Label: "Coffee Table: Chatting" },
+          { Task_ID: "TSK-004", Bot_Agent: "Maker_Bot", Task_Type: "3D_Print_Promo", Status: "IDLE", Updated_At: new Date().toISOString(), Summary_Label: "Coffee Table: Chatting" }
+        ]
+      }
+    };
+
+    let feedUrl = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_FEED_URL;
+    let demoMode = localStorage.getItem(STORAGE_KEY_DEMO) !== null
+      ? localStorage.getItem(STORAGE_KEY_DEMO) === "true"
+      : !feedUrl;
+    let currentDemoKey = "IDLE";
+    let liveData = DEMO_SCENARIOS.IDLE;
+
+    const botSprites = BOT_ROSTER.map((b) => ({
+      ...b,
+      x: b.idle.x,
+      y: b.idle.y,
+      targetX: b.idle.x,
+      targetY: b.idle.y,
+      status: "IDLE",
+      summary: "Standing by"
+    }));
+
+    const canvas = document.getElementById("officeCanvas");
+    const ctx = canvas.getContext("2d");
+    const feedUrlInput = document.getElementById("feedUrlInput");
+    const settingsDrawer = document.getElementById("settingsDrawer");
+    feedUrlInput.value = feedUrl;
+
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      settingsDrawer.classList.toggle("open");
+    });
+
+    document.getElementById("saveUrlBtn").addEventListener("click", () => {
+      const cleaned = feedUrlInput.value.trim();
+      if (!cleaned) {
+        alert("Please paste your Google Apps Script Web App URL (ending in /exec).");
+        return;
+      }
+      feedUrl = cleaned;
+      demoMode = false;
+      localStorage.setItem(STORAGE_KEY_URL, feedUrl);
+      localStorage.setItem(STORAGE_KEY_DEMO, "false");
+      updateDemoButtonHighlights();
+      syncDashboard();
+    });
+
+    document.getElementById("demoToggleBtn").addEventListener("click", () => {
+      demoMode = !demoMode;
+      localStorage.setItem(STORAGE_KEY_DEMO, String(demoMode));
+      updateDemoButtonHighlights();
+      syncDashboard();
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      syncDashboard();
+    });
+
+    document.querySelectorAll("[data-demo]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentDemoKey = btn.getAttribute("data-demo");
+        demoMode = true;
+        localStorage.setItem(STORAGE_KEY_DEMO, "true");
+        updateDemoButtonHighlights();
+        applyFeedData(DEMO_SCENARIOS[currentDemoKey]);
+      });
+    });
+
+    function updateDemoButtonHighlights() {
+      document.querySelectorAll("[data-demo]").forEach((btn) => {
+        const isMatch = demoMode && btn.getAttribute("data-demo") === currentDemoKey;
+        btn.classList.toggle("active", isMatch);
+      });
+    }
+
+    async function syncDashboard() {
+      if (demoMode || !feedUrl) {
+        applyFeedData(DEMO_SCENARIOS[currentDemoKey]);
+        return;
+      }
+      try {
+        const cacheBuster = (feedUrl.includes("?") ? "&" : "?") + "t=" + Date.now();
+        const res = await fetch(feedUrl + cacheBuster, { method: "GET" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        applyFeedData(data);
+      } catch (err) {
+        document.getElementById("syncSubtitle").textContent = "Live Sync Retry Needed • " + err.message;
+      }
+    }
+
+    function applyFeedData(data) {
+      liveData = data || { overallState: "IDLE", tasks: [] };
+      const tasks = Array.isArray(liveData.tasks) ? liveData.tasks : [];
+      const byBot = {};
+      const rank = { WORKING: 4, ERROR: 3, DONE: 2, IDLE: 1 };
+
+      tasks.forEach((t) => {
+        const agent = t.Bot_Agent || "Copywriter_Bot";
+        const prev = byBot[agent];
+        if (!prev || (rank[t.Status] || 0) >= (rank[prev.Status] || 0)) {
+          byBot[agent] = t;
+        }
+      });
+
+      botSprites.forEach((bot) => {
+        const assigned = byBot[bot.id];
+        const status = assigned ? (assigned.Status || "IDLE") : "IDLE";
+        bot.status = status;
+        bot.summary = assigned && assigned.Summary_Label ? assigned.Summary_Label : "Standing by";
+
+        let target = bot.idle;
+        if (status === "WORKING") target = bot.desk;
+        else if (status === "DONE") target = bot.celebrate;
+        else if (status === "ERROR") target = bot.alert;
+
+        bot.targetX = target.x;
+        bot.targetY = target.y;
+      });
+
+      renderStatusUI(tasks, liveData.overallState || "IDLE");
+    }
+
+    function renderStatusUI(tasks, overallState) {
+      const stateColors = {
+        IDLE: "var(--idle)",
+        WORKING: "var(--working)",
+        DONE: "var(--done)",
+        ERROR: "var(--error)"
+      };
+      const dot = document.getElementById("overallDot");
+      const text = document.getElementById("overallText");
+      dot.style.background = stateColors[overallState] || stateColors.IDLE;
+      dot.style.color = stateColors[overallState] || stateColors.IDLE;
+      text.textContent = overallState;
+
+      document.getElementById("syncSubtitle").textContent = demoMode
+        ? "Demo Mode Active • Single-Floor RPG HQ"
+        : "Connected to Google Sheets Live Status Feed";
+      document.getElementById("modeBadge").textContent = demoMode ? "MODE: DEMO" : "MODE: LIVE";
+      document.getElementById("lastUpdatedText").textContent =
+        "Last check: " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+      document.getElementById("botCards").innerHTML = botSprites.map((bot) => `
+        <article class="bot-card">
+          <div class="bot-head">
+            <span class="bot-name" style="color:${bot.accent}">${escapeHtml(bot.id)}</span>
+            <span class="badge ${escapeHtml(bot.status)}">${escapeHtml(bot.status)}</span>
+          </div>
+          <div class="bot-role">${escapeHtml(bot.role)} • ${bot.status === "IDLE" ? bot.idleActivity : bot.status}</div>
+          <div class="bot-task">${escapeHtml(bot.summary)}</div>
+        </article>
+      `).join("");
+
+      const taskListEl = document.getElementById("taskList");
+      if (!tasks.length) {
+        taskListEl.innerHTML = `<div class="task-row"><span>No rows in Queue yet. Add a PENDING row in Google Sheets!</span></div>`;
+        return;
+      }
+
+      taskListEl.innerHTML = tasks.slice(-8).reverse().map((t) => `
+        <div class="task-row">
+          <div>
+            <strong>${escapeHtml(t.Task_ID || "TASK")}</strong> •
+            <span>${escapeHtml(t.Summary_Label || t.Task_Type || "Task")}</span>
+            <div class="task-meta">Agent: ${escapeHtml(t.Bot_Agent || "Bot")} • Updated: ${escapeHtml(formatShortTime(t.Updated_At))}</div>
+          </div>
+          <span class="badge ${escapeHtml(t.Status || "IDLE")}">${escapeHtml(t.Status || "IDLE")}</span>
+        </div>
+      `).join("");
+    }
+
+    function formatShortTime(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // --- TOP-DOWN RPG PIXEL FLOORPLAN RENDERER (SINGLE FLOOR) ---
+    function drawWoodFloor() {
+      // Warm RPG wood planks across entire floor
+      ctx.fillStyle = "#b58b4c";
+      ctx.fillRect(16, 16, 928, 548);
+
+      for (let y = 16; y < 564; y += 16) {
+        ctx.fillStyle = (y / 16) % 2 === 0 ? "#be9453" : "#b08546";
+        ctx.fillRect(16, y, 928, 15);
+        ctx.fillStyle = "#8c652e";
+        ctx.fillRect(16, y + 15, 928, 1);
+
+        // Plank vertical seams
+        const offset = ((y / 16) % 2) * 32;
+        for (let x = 16 + offset; x < 944; x += 64) {
+          ctx.fillRect(x, y, 1, 15);
+        }
+      }
+
+      // Top-right balcony stone tile patch (like reference)
+      for (let y = 18; y < 140; y += 20) {
+        for (let x = 684; x < 940; x += 20) {
+          ctx.fillStyle = ((x + y) / 20) % 2 === 0 ? "#8d99ae" : "#7c879b";
+          ctx.fillRect(x, y, 19, 19);
+        }
+      }
+      // Balcony railing
+      ctx.fillStyle = "#2b6cb0";
+      ctx.fillRect(684, 18, 256, 10);
+      for (let rx = 692; rx < 936; rx += 16) {
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillRect(rx, 28, 4, 14);
+      }
+    }
+
+    function drawWallSegment(x, y, w, h, faceCol = "#6d7b94") {
+      // Top cap
+      ctx.fillStyle = "#d8e0eb";
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = "#2b3342";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, w, h);
+
+      // Front wall face for depth
+      if (w > h) {
+        ctx.fillStyle = faceCol;
+        ctx.fillRect(x + 2, y + h, w - 4, 22);
+        ctx.strokeStyle = "#2b3342";
+        ctx.strokeRect(x + 2, y + h, w - 4, 22);
+      }
+    }
+
+    function drawPottedPlant(x, y, variant = 0) {
+      // Pot
+      ctx.fillStyle = "#b45309";
+      ctx.fillRect(x - 10, y + 4, 20, 14);
+      ctx.strokeStyle = "#291d12";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x - 10, y + 4, 20, 14);
+      ctx.fillStyle = "#d97706";
+      ctx.fillRect(x - 12, y + 1, 24, 5);
+
+      // Leaves
+      ctx.fillStyle = variant === 1 ? "#ef4444" : "#22c55e";
+      ctx.beginPath();
+      ctx.arc(x - 7, y - 6, 8, 0, Math.PI * 2);
+      ctx.arc(x + 7, y - 6, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#16a34a";
+      ctx.beginPath();
+      ctx.arc(x, y - 12, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#14532d";
+      ctx.stroke();
+    }
+
+    function drawOfficeScene(tick) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Outer border frame
+      ctx.fillStyle = "#232936";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      drawWoodFloor();
+
+      // --- INTERIOR PARTITION WALLS (Multi-room layout inspired by reference) ---
+      // Outer perimeter walls
+      drawWallSegment(12, 12, 672, 14);     // Top main wall
+      drawWallSegment(12, 12, 14, 556);     // Left outer wall
+      drawWallSegment(934, 12, 14, 556);    // Right outer wall
+      drawWallSegment(12, 554, 936, 14);    // Bottom outer wall
+
+      // Top-left study/arcade partition
+      drawWallSegment(210, 26, 12, 125);
+
+      // Mid-left pantry divider
+      drawWallSegment(26, 205, 196, 12);
+
+      // Mid-hallway long blue-trimmed divider with doorway
+      drawWallSegment(26, 355, 535, 12, "#4a7c9b");
+
+      // Right wing divider (separating rest room & trophy/server bay)
+      drawWallSegment(676, 140, 12, 245);
+      drawWallSegment(676, 375, 258, 12);
+      drawWallSegment(676, 445, 12, 110);
+
+      // Windows on top wall
+      [45, 420].forEach((wx) => {
+        ctx.fillStyle = "#93c5fd";
+        ctx.fillRect(wx, 28, 64, 18);
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(wx, 28, 64, 18);
+        ctx.beginPath();
+        ctx.moveTo(wx + 32, 28);
+        ctx.lineTo(wx + 32, 46);
+        ctx.stroke();
+      });
+
+      // --- 1. TOP-LEFT: GAME & PLAY ZONE (IDLE: Copywriter_Bot) ---
+      // Blue rug
+      ctx.fillStyle = "#3b6ea5";
+      ctx.fillRect(235, 78, 130, 145);
+      ctx.strokeStyle = "#93c5fd";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(241, 84, 118, 133);
+
+      // Bookshelf + Retro TV/Console + Arcade unit
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(232, 52, 34, 46);
+      ctx.fillStyle = "#fde047";
+      ctx.fillRect(237, 60, 10, 6);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(250, 60, 10, 6);
+      ctx.fillStyle = "#fb7185";
+      ctx.fillRect(237, 74, 22, 6);
+
+      // TV / Game screen unit
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(276, 52, 46, 40);
+      ctx.fillStyle = Math.floor(tick / 12) % 2 === 0 ? "#67e8f9" : "#fde047";
+      ctx.fillRect(282, 58, 34, 20);
+
+      // Mini board-game table on rug
+      ctx.fillStyle = "#fef3c7";
+      ctx.fillRect(272, 136, 32, 26);
+      ctx.strokeStyle = "#78350f";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(272, 136, 32, 26);
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(280, 144, 5, 5);
+      ctx.fillStyle = "#2563eb";
+      ctx.fillRect(291, 150, 5, 5);
+
+      // --- 2. TOP-CENTER: COFFEE & TALK DINING ROOM (IDLE: Concierge + Maker) ---
+      // Dining table with 4 chairs & coffee mugs
+      ctx.fillStyle = "#855832";
+      ctx.fillRect(475, 118, 76, 48);
+      ctx.strokeStyle = "#3e2714";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(475, 118, 76, 48);
+
+      // Chairs around table
+      ctx.fillStyle = "#3b82f6";
+      ctx.fillRect(455, 124, 16, 16);
+      ctx.fillRect(455, 146, 16, 16);
+      ctx.fillRect(555, 132, 16, 18);
+
+      // Coffee mugs & plate on table
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.arc(500, 136, 5, 0, Math.PI * 2);
+      ctx.arc(526, 146, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Potted plants row along top wall
+      drawPottedPlant(515, 62, 0);
+      drawPottedPlant(555, 62, 1);
+      drawPottedPlant(605, 62, 0);
+      drawPottedPlant(645, 62, 2);
+
+      // --- 3. TOP-RIGHT: REST & NAP ROOM (IDLE: Director_Bot) ---
+      // Fairy lights across back wall
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(695, 172);
+      ctx.quadraticCurveTo(810, 188, 925, 172);
+      ctx.stroke();
+
+      // Cozy sofa/bed + nightstands + warm glowing lamps
+      ctx.fillStyle = "#92400e";
+      ctx.fillRect(710, 205, 32, 34); // Left nightstand
+      ctx.fillRect(880, 205, 32, 34); // Right nightstand
+      // Warm lamps
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.arc(726, 206, 9, 0, Math.PI * 2);
+      ctx.arc(896, 206, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Plush bed / daybed
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(752, 198, 118, 86);
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(752, 198, 118, 86);
+      // Pillows & mint blanket
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(762, 206, 42, 18);
+      ctx.fillRect(818, 206, 42, 18);
+      ctx.fillStyle = "#6ee7b7";
+      ctx.fillRect(754, 232, 114, 50);
+
+      // --- 4. MID-LEFT: PANTRY & KITCHEN APPLIANCES ---
+      // Fridge + Kitchen counter + Sink + Trash bin + Fruit table
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(36, 248, 34, 48);
+      ctx.strokeStyle = "#450a0a";
+      ctx.strokeRect(36, 248, 34, 48);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(74, 254, 84, 38);
+      ctx.strokeStyle = "#334155";
+      ctx.strokeRect(74, 254, 84, 38);
+      // Sink basin
+      ctx.fillStyle = "#64748b";
+      ctx.fillRect(88, 260, 26, 20);
+      // Trash bin
+      ctx.fillStyle = "#475569";
+      ctx.beginPath();
+      ctx.arc(176, 274, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pantry island with fruit basket
+      ctx.fillStyle = "#92400e";
+      ctx.fillRect(36, 314, 165, 32);
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath();
+      ctx.arc(174, 324, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Wall paintings along blue hallway wall
+      [115, 275, 365, 455].forEach((px, idx) => {
+        ctx.fillStyle = "#b45309";
+        ctx.fillRect(px, 364, 36, 20);
+        ctx.fillStyle = idx % 2 === 0 ? "#60a5fa" : "#4ade80";
+        ctx.fillRect(px + 4, 367, 28, 14);
+      });
+
+      // --- 5. BOTTOM-LEFT & CENTER: OFFICE WORK AREA (WORKING) ---
+      // Green patterned floor runner rug
+      ctx.fillStyle = "#2e8b57";
+      ctx.fillRect(235, 504, 270, 42);
+      ctx.strokeStyle = "#dcfce7";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(241, 509, 258, 32);
+
+      // 4 Complete Workstations (Desk, Monitor, Laptop, Document stack, Chair)
+      [165, 295, 435, 565].forEach((dx, i) => {
+        const isWork = botSprites[i] && botSprites[i].status === "WORKING";
+
+        // Desk
+        ctx.fillStyle = "#8c5a2b";
+        ctx.fillRect(dx - 46, 425, 92, 44);
+        ctx.strokeStyle = "#3e2714";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(dx - 46, 425, 92, 44);
+
+        // Monitor
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(dx - 16, 429, 32, 20);
+        ctx.fillStyle = isWork ? (Math.floor(tick / 10) % 2 === 0 ? "#38bdf8" : "#34d399") : "#64748b";
+        ctx.fillRect(dx - 13, 432, 26, 13);
+
+        // Laptop on left of desk
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(dx - 38, 445, 16, 12);
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(dx - 36, 447, 12, 7);
+
+        // Document stack & coffee mug on right of desk
+        ctx.fillStyle = "#fffbeb";
+        ctx.fillRect(dx + 22, 444, 14, 16);
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(dx + 22, 444, 14, 16);
+
+        // Swivel chair
+        ctx.fillStyle = "#334155";
+        roundRect(ctx, dx - 14, 474, 28, 22, 6);
+        ctx.fill();
+      });
+
+      // --- 6. BOTTOM-RIGHT: SHIP TROPHY (DONE) & SERVER/PRINTER BAY (ERROR) ---
+      // Ship & Celebrate Podium + Golden Trophy
+      ctx.fillStyle = "#10b981";
+      ctx.fillRect(722, 412, 92, 44);
+      ctx.strokeStyle = "#064e3b";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(722, 412, 92, 44);
+
+      const trBob = Math.sin(tick * 0.12) * 3;
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.arc(768, 428 + trBob, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#92400e";
+      ctx.stroke();
+
+      // Diagnostic Server / Printer / Fax Rack (ERROR zone)
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(852, 405, 68, 54);
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(852, 405, 68, 54);
+
+      // Blinking status LEDs on server rack
+      ctx.fillStyle = Math.floor(tick / 10) % 2 === 0 ? "#fb7185" : "#fde047";
+      ctx.fillRect(862, 416, 12, 8);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(880, 416, 28, 8);
+
+      drawPottedPlant(44, 465, 0);
+      drawPottedPlant(905, 345, 2);
+
+      // Subtle room captions
+      drawRoomTag(295, 36, "PLAY & GAME LOUNGE");
+      drawRoomTag(512, 36, "TALK & COFFEE");
+      drawRoomTag(810, 156, "REST ROOM");
+      drawRoomTag(355, 398, "OFFICE WORKSTATIONS");
+      drawRoomTag(768, 398, "SHIP");
+      drawRoomTag(886, 398, "RETRY BAY");
+
+      // --- 7. FLOATING HEAD-AND-HANDS ANDROID BOTS ---
+      const sortedBots = botSprites
+        .map((b, idx) => ({ bot: b, idx }))
+        .sort((a, b) => a.bot.y - b.bot.y);
+
+      sortedBots.forEach(({ bot, idx }) => {
+        bot.x += (bot.targetX - bot.x) * 0.08;
+        bot.y += (bot.targetY - bot.y) * 0.08;
+
+        const bounceAmp = bot.status === "DONE" ? 5 : (bot.status === "WORKING" ? 3 : 2);
+        const hoverY = Math.sin((tick + idx * 16) * 0.11) * bounceAmp;
+        const bx = Math.round(bot.x);
+        const by = Math.round(bot.y + hoverY);
+
+        // Ground shadow
+        ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
+        ctx.beginPath();
+        ctx.ellipse(bx, Math.round(bot.y) + 17, 15, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Antenna
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(bx, by - 21);
+        ctx.lineTo(bx, by - 30);
+        ctx.stroke();
+
+        ctx.fillStyle = bot.status === "ERROR" ? "#fb7185" : bot.accent;
+        ctx.beginPath();
+        ctx.arc(bx, by - 33, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Floating rounded android head
+        const headGrad = ctx.createLinearGradient(bx - 15, by - 23, bx + 15, by + 4);
+        headGrad.addColorStop(0, bot.shell);
+        headGrad.addColorStop(1, "#cbd5e1");
+        ctx.fillStyle = headGrad;
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 2;
+        roundRect(ctx, bx - 15, by - 23, 30, 26, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Ear pods
+        ctx.fillStyle = bot.accent;
+        roundRect(ctx, bx - 19, by - 14, 4, 8, 2);
+        ctx.fill();
+        roundRect(ctx, bx + 15, by - 14, 4, 8, 2);
+        ctx.fill();
+
+        // Visor
+        roundRect(ctx, bx - 11, by - 18, 22, 12, 5);
+        ctx.fillStyle = bot.visor;
+        ctx.fill();
+
+        // Eyes
+        if (bot.status === "ERROR") {
+          ctx.strokeStyle = "#ff8fa3";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(bx - 7, by - 14); ctx.lineTo(bx - 3, by - 10);
+          ctx.moveTo(bx - 3, by - 14); ctx.lineTo(bx - 7, by - 10);
+          ctx.moveTo(bx + 3, by - 14); ctx.lineTo(bx + 7, by - 10);
+          ctx.moveTo(bx + 7, by - 14); ctx.lineTo(bx + 3, by - 10);
+          ctx.stroke();
+        } else if (bot.status === "DONE") {
+          ctx.strokeStyle = "#5ce6be";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(bx - 5, by - 11, 2.6, Math.PI, 0);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(bx + 5, by - 11, 2.6, Math.PI, 0);
+          ctx.stroke();
+        } else {
+          const blink = (tick + idx * 29) % 95 < 4;
+          ctx.fillStyle = bot.accent;
+          if (blink) {
+            ctx.fillRect(bx - 7, by - 12, 4, 2);
+            ctx.fillRect(bx + 3, by - 12, 4, 2);
+          } else {
+            ctx.beginPath();
+            ctx.arc(bx - 5, by - 12, 2.8, 0, Math.PI * 2);
+            ctx.arc(bx + 5, by - 12, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Detached floating hands
+        const handAnim = bot.status === "WORKING"
+          ? Math.sin((tick + idx * 9) * 0.42) * 4
+          : (bot.status === "DONE" ? -4 : Math.cos((tick + idx * 6) * 0.14) * 2);
+
+        [-21, 21].forEach((hxOffset, hSide) => {
+          const hx = bx + hxOffset;
+          const hy = by - 4 + Math.round(hSide === 0 ? handAnim : -handAnim);
+          ctx.fillStyle = bot.shell;
+          ctx.strokeStyle = "#1e293b";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        const tagSub = bot.status === "IDLE" ? bot.idleActivity : bot.status;
+        drawBotTag(bx, by - 38, bot.shortLabel, tagSub, bot.status, bot.accent);
+      });
+
+      requestAnimationFrame(() => drawOfficeScene(tick + 1));
+    }
+
+    function roundRect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.lineTo(x + w - r, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + r);
+      c.lineTo(x + w, y + h - r);
+      c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c.lineTo(x + r, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - r);
+      c.lineTo(x, y + r);
+      c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
+    }
+
+    function drawBotTag(x, y, name, subLabel, status, accent) {
+      const statusCols = {
+        IDLE: "#7aa2f7",
+        WORKING: "#ffbe55",
+        DONE: "#34d399",
+        ERROR: "#ff8fa3"
+      };
+      const tagCol = statusCols[status] || accent;
+      ctx.font = "bold 10px monospace";
+      const label = name + " • " + subLabel;
+      const w = Math.max(74, ctx.measureText(label).width + 12);
+      const h = 16;
+      roundRect(ctx, x - w / 2, y - h, w, h, 6);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+      ctx.fill();
+      ctx.strokeStyle = tagCol;
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.textAlign = "center";
+      ctx.fillText(label, x, y - 4);
+      ctx.textAlign = "left";
+    }
+
+    function drawRoomTag(cx, cy, text) {
+      ctx.font = "bold 9px monospace";
+      const w = ctx.measureText(text).width + 12;
+      const h = 15;
+      roundRect(ctx, cx - w / 2, cy - h / 2, w, h, 5);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+      ctx.fill();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.textAlign = "center";
+      ctx.fillText(text, cx, cy + 3);
+      ctx.textAlign = "left";
+    }
+
+    updateDemoButtonHighlights();
+    syncDashboard();
+    setInterval(syncDashboard, POLL_INTERVAL_MS);
+    requestAnimationFrame(() => drawOfficeScene(0));
+  </script>
+</body>
+</html>
